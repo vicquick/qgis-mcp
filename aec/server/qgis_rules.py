@@ -243,6 +243,36 @@ as `color_rgb(r,g,b)` or `color_hsl(h,s,l)`.""",
   `dd = pal.dataDefinedProperties(); dd.setProperty(QgsPalLayerSettings.Property.LabelDistance, prop);
   pal.setDataDefinedProperties(dd); layer.setLabeling(QgsVectorLayerSimpleLabeling(pal))`.""",
     },
+    {
+        "slug": "rule-renderer-edit-while-iterating",
+        "title": "Removing rules while iterating rootRule().children() crashes QGIS",
+        "severity": "crash",
+        "keywords": "rule based renderer removeChild removeChildAt takeChild children loop delete rule style",
+        "text": """\
+`for r in root.children(): root.removeChild(r)` (or `removeChildAt` inside the
+same loop) frees rules the iteration still points at; QGIS crashed outright.
+
+Safe patterns: collect first, then remove (`for r in list(root.children())`),
+or edit the rules in the style XML with QDom (`renderer-v2/rules/rule`,
+attributes `label`/`filter`), then `styleManager().removeStyle(name)` +
+`addStyle(name, QgsMapLayerStyle(xml))` for a style that is not the current one,
+or `layer.setRenderer(edited_clone)` for the current one.""",
+    },
+    {
+        "slug": "symbol-preview-loaded-renderer",
+        "title": "symbolPreviewImage on symbols of a renderer loaded from style XML crashes QGIS",
+        "severity": "crash",
+        "keywords": "symbolPreviewImage preview icon image legend symbol renderer load QgsFeatureRenderer.load style xml",
+        "text": """\
+Calling `QgsSymbolLayerUtils.symbolPreviewImage(...)` (or `asImage`) on a
+symbol taken from `QgsFeatureRenderer.load(...)` of a non-current style crashed
+QGIS: the renderer is a temporary, its symbols are freed while the preview
+still renders them.
+
+Keep a Python reference to the loaded renderer for the whole call and clone the
+symbol first (`sym = rule.symbol().clone()`), or render previews in a
+background QGIS process instead of the live session.""",
+    },
 ]
 
 
