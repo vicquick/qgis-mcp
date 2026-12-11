@@ -1309,6 +1309,11 @@ _CODE_RISKS = [
      _re.compile(r"[Ll]ayout|atlas"), "layout clone + atlas rendering has corrupted the heap"),
     ("execute-code-hazards", _re.compile(r"sys\.executable|atlas\(\)\.currentFeature\s*\("),
      None, "sys.executable is the QGIS binary; atlas.currentFeature() mid-render crashed"),
+    ("rule-renderer-edit-while-iterating", _re.compile(r"\.(removeChild|removeChildAt|takeChild|takeChildAt)\s*\("),
+     _re.compile(r"for\s+\w+\s+in\s+[^\n]*\.children\(\)\s*:"),
+     "removing rules while iterating children() has crashed QGIS"),
+    ("symbol-preview-loaded-renderer", _re.compile(r"symbolPreviewImage\s*\(|\.asImage\s*\("),
+     None, "a symbol preview from a temporary (loaded) renderer has crashed QGIS"),
     ("long-export", _re.compile(r"exportTo(Pdf|Pdfs|Image|Svg)\s*\("),
      None, "a long export blocks this call; start_job(kind=atlas_pdf|layout_pdf...) "
            "returns at once, then check_export looks at the result"),
